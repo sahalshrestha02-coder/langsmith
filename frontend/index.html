@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenith Steels - Multi-Agent Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .agent-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        .agent-card:hover {
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        .form-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .form-input:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(59, 130, 246, 0.5);
+            outline: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        }
+        .result-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .result-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .result-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        .result-container::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+        }
+        .result-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.5);
+        }
+        .loading-spinner {
+            border: 4px solid rgba(59, 130, 246, 0.2);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .success-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        .error-badge {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white">
+    <div id="app">
+        <!-- Navigation Header -->
+        <nav class="border-b border-white/10 backdrop-blur-md sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-industry text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold gradient-text">Zenith Steels</h1>
+                            <p class="text-xs text-gray-400">Multi-Agent Assistant</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 text-sm">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span class="text-gray-300">Connected</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Container -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <!-- Hero Section -->
+            <div class="text-center mb-12">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text">
+                    Your AI-Powered Business Assistant
+                </h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Streamline your business operations with intelligent agents designed for sales, communications, and strategic planning.
+                </p>
+            </div>
+
+            <!-- Agents Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                <!-- Follow-up Email Agent -->
+                <div class="agent-card card-hover rounded-xl p-6 cursor-pointer" onclick="selectAgent('follow_up_email', this)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-envelope text-blue-400 text-xl"></i>
+                        </div>
+                        <span class="text-xs bg-blue-500/20 text-blue-300 px-2 py-1 rounded">Email</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Follow-up Emails</h3>
+                    <p class="text-gray-400 text-sm mb-4">Generate professional follow-up emails for clients and prospects</p>
+                    <div class="flex items-center text-blue-400 text-sm">
+                        <span>Configure</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+
+                <!-- Sales Report Agent -->
+                <div class="agent-card card-hover rounded-xl p-6 cursor-pointer" onclick="selectAgent('weekly_sales_report', this)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-chart-line text-green-400 text-xl"></i>
+                        </div>
+                        <span class="text-xs bg-green-500/20 text-green-300 px-2 py-1 rounded">Reports</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Weekly Sales Report</h3>
+                    <p class="text-gray-400 text-sm mb-4">Comprehensive sales analytics and performance insights</p>
+                    <div class="flex items-center text-green-400 text-sm">
+                        <span>Configure</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+
+                <!-- Product Spec Agent -->
+                <div class="agent-card card-hover rounded-xl p-6 cursor-pointer" onclick="selectAgent('product_spec', this)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-cube text-purple-400 text-xl"></i>
+                        </div>
+                        <span class="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded">Specs</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Product Specs</h3>
+                    <p class="text-gray-400 text-sm mb-4">Answer technical questions about products and specifications</p>
+                    <div class="flex items-center text-purple-400 text-sm">
+                        <span>Configure</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+
+                <!-- Meeting Prep Agent -->
+                <div class="agent-card card-hover rounded-xl p-6 cursor-pointer" onclick="selectAgent('meeting_prep', this)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-users text-orange-400 text-xl"></i>
+                        </div>
+                        <span class="text-xs bg-orange-500/20 text-orange-300 px-2 py-1 rounded">Prep</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Meeting Prep</h3>
+                    <p class="text-gray-400 text-sm mb-4">Prepare comprehensive briefs for client meetings</p>
+                    <div class="flex items-center text-orange-400 text-sm">
+                        <span>Configure</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+
+                <!-- Proposal Agent -->
+                <div class="agent-card card-hover rounded-xl p-6 cursor-pointer" onclick="selectAgent('proposal_quotation', this)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-500/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-file-contract text-red-400 text-xl"></i>
+                        </div>
+                        <span class="text-xs bg-red-500/20 text-red-300 px-2 py-1 rounded">Sales</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Proposals & Quotes</h3>
+                    <p class="text-gray-400 text-sm mb-4">Generate professional proposals and quotations</p>
+                    <div class="flex items-center text-red-400 text-sm">
+                        <span>Configure</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+
+                <!-- Review Deck Agent -->
+                <div class="agent-card card-hover rounded-xl p-6 cursor-pointer" onclick="selectAgent('monthly_review_deck', this)">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-pink-500/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-presentation text-pink-400 text-xl"></i>
+                        </div>
+                        <span class="text-xs bg-pink-500/20 text-pink-300 px-2 py-1 rounded">Deck</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Monthly Review Deck</h3>
+                    <p class="text-gray-400 text-sm mb-4">Create executive presentation decks with key metrics</p>
+                    <div class="flex items-center text-pink-400 text-sm">
+                        <span>Configure</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuration Panel -->
+            <div id="configPanel" class="hidden">
+                <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-8 border border-white/10">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 id="agentTitle" class="text-2xl font-bold"></h3>
+                            <p id="agentDescription" class="text-gray-400 text-sm mt-1"></p>
+                        </div>
+                        <button onclick="backToAgents()" class="text-gray-400 hover:text-white transition">
+                            <i class="fas fa-times text-2xl"></i>
+                        </button>
+                    </div>
+
+                    <form id="agentForm" onsubmit="executeAgent(event)">
+                        <div id="formFields" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
+                        
+                        <button type="submit" class="btn-primary w-full py-3 rounded-lg font-semibold flex items-center justify-center space-x-2">
+                            <i class="fas fa-bolt"></i>
+                            <span id="submitBtn">Execute Agent</span>
+                        </button>
+                    </form>
+
+                    <!-- Results Section -->
+                    <div id="resultsSection" class="hidden">
+                        <div class="mt-8">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h4 class="text-lg font-bold">Result</h4>
+                                    <div id="executionMetrics" class="text-sm text-gray-400 mt-2"></div>
+                                </div>
+                                <button onclick="copyResult()" class="text-gray-400 hover:text-blue-400 transition flex items-center space-x-2">
+                                    <i class="fas fa-copy"></i>
+                                    <span>Copy</span>
+                                </button>
+                            </div>
+                            <div id="resultContent" class="result-container text-gray-300 whitespace-pre-wrap"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let currentAgent = null;
+        let currentResult = null;
+
+        async function selectAgent(agentId, element) {
+            currentAgent = agentId;
+            document.querySelectorAll('.agent-card').forEach(card => {
+                card.classList.remove('ring-2', 'ring-blue-500');
+            });
+            element.classList.add('ring-2', 'ring-blue-500');
+
+            try {
+                const url = `${API_BASE_URL}/agents/${agentId}/template`;
+                console.log('Fetching from:', url);
+                
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Loaded template:', data);
+                
+                document.getElementById('agentTitle').textContent = data.agent_id.replace(/_/g, ' ').toUpperCase();
+                document.getElementById('agentDescription').textContent = data.description;
+
+                // Build form fields
+                const formFields = document.getElementById('formFields');
+                formFields.innerHTML = '';
+
+                const allFields = [...(data.required_fields || []), ...(data.optional_fields || [])];
+                allFields.forEach(field => {
+                    const isRequired = data.required_fields?.includes(field);
+                    const fieldHtml = `
+                        <div>
+                            <label class="block text-sm font-medium mb-2">
+                                ${field.replace(/_/g, ' ').toUpperCase()}
+                                ${isRequired ? '<span class="text-red-400">*</span>' : ''}
+                            </label>
+                            <textarea 
+                                name="${field}" 
+                                placeholder="Enter ${field.replace(/_/g, ' ')}" 
+                                class="form-input w-full px-4 py-2 rounded-lg resize-none h-24"
+                                ${isRequired ? 'required' : ''}
+                            ></textarea>
+                        </div>
+                    `;
+                    formFields.innerHTML += fieldHtml;
+                });
+
+                document.getElementById('configPanel').classList.remove('hidden');
+                document.getElementById('resultsSection').classList.add('hidden');
+            } catch (error) {
+                console.error('Error loading agent template:', error);
+                console.error('API_BASE_URL:', API_BASE_URL);
+                alert(`Error loading agent configuration: ${error.message}\n\nMake sure the backend server is running on port 5000.`);
+            }
+        }
+
+        function backToAgents() {
+            document.getElementById('configPanel').classList.add('hidden');
+            document.querySelectorAll('.agent-card').forEach(card => {
+                card.classList.remove('ring-2', 'ring-blue-500');
+            });
+        }
+
+        async function executeAgent(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(document.getElementById('agentForm'));
+            const data = Object.fromEntries(formData);
+
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.textContent;
+            submitBtn.innerHTML = '<div class="loading-spinner"></div>';
+            submitBtn.parentElement.disabled = true;
+
+            try {
+                const response = await fetch(
+                    `${API_BASE_URL}/agents/${currentAgent}/execute`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    }
+                );
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    currentResult = result.result;
+                    document.getElementById('resultContent').textContent = result.result;
+                    
+                    // Display execution metrics
+                    let metricsHtml = '';
+                    if (result.from_cache) {
+                        metricsHtml = '<span class="text-green-400"><i class="fas fa-bolt"></i> From Cache (instant)</span>';
+                    } else if (result.execution_time) {
+                        metricsHtml = `<span class="text-blue-400">⏱️ Execution time: ${result.execution_time}s</span>`;
+                    }
+                    document.getElementById('executionMetrics').innerHTML = metricsHtml;
+                    
+                    document.getElementById('resultsSection').classList.remove('hidden');
+                } else {
+                    alert(`Error: ${result.error}`);
+                }
+            } catch (error) {
+                console.error('Error executing agent:', error);
+                alert('Error executing agent. Make sure the backend is running on port 5000.');
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.parentElement.disabled = false;
+            }
+        }
+
+        function copyResult() {
+            if (currentResult) {
+                navigator.clipboard.writeText(currentResult).then(() => {
+                    alert('Result copied to clipboard!');
+                });
+            }
+        }
+    </script>
+</body>
+</html>
